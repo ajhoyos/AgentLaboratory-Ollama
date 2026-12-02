@@ -1,0 +1,200 @@
+{
+ "run_dir": "results/runs/20261105-173239_MATH_ollama_minimal/paper0_lab1",
+ "subtasks": [
+  {
+   "subtask": "literature review",
+   "calls": 7,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 78.4,
+   "runs": 1,
+   "model_seconds": 78.39,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 87453,
+   "tokens_out": 664,
+   "scoring_tokens_in": 0,
+   "scoring_tokens_out": 0,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "qwen3-coder:latest"
+   ],
+   "think": "default",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.181546,
+    "all Haiku 5.5": 0.009077300000000002,
+    "hybrid (2.7)": 0.0
+   }
+  },
+  {
+   "subtask": "plan formulation",
+   "calls": 1,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 210.1,
+   "runs": 1,
+   "model_seconds": 210.15,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 1559,
+   "tokens_out": 8355,
+   "scoring_tokens_in": 0,
+   "scoring_tokens_out": 0,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "qwen3.8:27b"
+   ],
+   "think": "on",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.086668,
+    "all Haiku 5.5": 0.004333399999999999,
+    "hybrid (2.7)": 0.086668
+   }
+  },
+  {
+   "subtask": "data preparation",
+   "calls": 1,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 11.4,
+   "runs": 1,
+   "model_seconds": 8.62,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 5396,
+   "tokens_out": 114,
+   "scoring_tokens_in": 0,
+   "scoring_tokens_out": 0,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "qwen3-coder:latest"
+   ],
+   "think": "default",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.011932,
+    "all Haiku 5.5": 0.0005966,
+    "hybrid (2.7)": 0.0
+   }
+  },
+  {
+   "subtask": "running experiments",
+   "calls": 12,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 732.2,
+   "runs": 1,
+   "model_seconds": 116.35,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 85942,
+   "tokens_out": 8277,
+   "scoring_tokens_in": 0,
+   "scoring_tokens_out": 0,
+   "query_local_calls": 30,
+   "query_local_seconds": 345.51,
+   "query_local_tokens_in": 5974,
+   "query_local_tokens_out": 11080,
+   "models": [
+    "qwen3-coder:latest"
+   ],
+   "think": "default",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.254654,
+    "all Haiku 5.5": 0.012732700000000001,
+    "hybrid (2.7)": 0.0
+   }
+  },
+  {
+   "subtask": "results interpretation",
+   "calls": 1,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 205.0,
+   "runs": 1,
+   "model_seconds": 204.97,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 6941,
+   "tokens_out": 7806,
+   "scoring_tokens_in": 0,
+   "scoring_tokens_out": 0,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "qwen3.8:27b"
+   ],
+   "think": "on",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.091942,
+    "all Haiku 5.5": 0.004597100000000001,
+    "hybrid (2.7)": 0.091942
+   }
+  }
+ ],
+ "log": {
+  "inference_exceptions": 0,
+  "experiment_scores": [
+   0.35
+  ],
+  "paper_scores": [],
+  "review_scores": []
+ },
+ "wait_logged": true,
+ "sources": null,
+ "lit_review": {
+  "summary_by_source": {
+   "s2": 2
+  },
+  "full_text_by_source": {
+   "arXiv": 2
+  },
+  "add_paper": 3,
+  "added": 2,
+  "rejected_by_reason": {},
+  "failed": 1,
+  "added_notes": {},
+  "added_by_source": {
+   "arXiv": 2
+  },
+  "papers": [
+   {
+    "id": "2506.10446",
+    "title": null,
+    "source": "arXiv",
+    "relevance": null
+   },
+   {
+    "id": "2512.14332",
+    "title": null,
+    "source": "arXiv",
+    "relevance": null
+   }
+  ]
+ }
+}

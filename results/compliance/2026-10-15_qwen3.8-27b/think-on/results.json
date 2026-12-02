@@ -1,0 +1,658 @@
+{
+ "trials": 5,
+ "think": "on (model default)",
+ "models": {
+  "ollama:qwen3.8:27b": {
+   "PhD / literature review": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 1.6,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 3.0340964794158936,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 1.670426368713379,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 1.566917896270752,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 1.5081307888031006,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 1.5465540885925293,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "PhD / plan formulation": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 32.0,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 23.469443559646606,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 31.971206188201904,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 39.47883725166321,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 25.12665057182312,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 36.73222756385803,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "PhD / results interpretation": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 24.4,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 22.8833909034729,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 29.879764318466187,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 18.966217517852783,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 24.870575189590454,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 24.40663719177246,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "Postdoc / plan formulation": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 22.0,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 30.755751371383667,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 20.080991983413696,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 22.001465559005737,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 15.243659496307373,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 24.708682537078857,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "Postdoc / results interpretation": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 18.2,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 13.38607144355774,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 18.152620792388916,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 25.870664596557617,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 31.11640763282776,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 13.859014749526978,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "MLEngineer / data preparation": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 3.9,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 3.8422036170959473,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 3.8783793449401855,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 1.587836742401123,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 5.7145092487335205,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 4.212859392166138,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "SWEngineer / data preparation": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 13.8,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 19.036047220230103,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 13.184647560119629,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 13.714274168014526,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 13.849685907363892,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 25.405015468597412,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "MLESolver / initial REPLACE": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 37.6,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 37.569799184799194,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 27.570208072662354,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 53.29203152656555,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 53.68408703804016,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 29.751534461975098,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "MLESolver / EDIT or REPLACE": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 22.1,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 21.351798057556152,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 25.037857055664062,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 17.911291360855103,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 24.5966579914093,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 22.058935165405273,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "PaperSolver / scaffold REPLACE": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 7.8,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 10.283723592758179,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 7.778898000717163,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 6.5796167850494385,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 4.890584707260132,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 10.909372329711914,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "PaperSolver / EDIT": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 137.0,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 140.01980876922607,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 137.03397417068481,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 124.10031509399414,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 145.2783923149109,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 111.52830719947815,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "Reviewer / review JSON": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 42.5,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 45.97386622428894,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 42.67092418670654,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 42.34377455711365,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 42.433348655700684,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 42.46647119522095,
+      "think_stripped": 0
+     }
+    ]
+   },
+   "MLE reward / SCORE": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 0,
+    "median_latency_s": 16.1,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 20.680218935012817,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 16.121095657348633,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 12.812232255935669,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 21.231251001358032,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 0,
+      "latency": 15.600255250930786,
+      "think_stripped": 0
+     }
+    ]
+   }
+  }
+ }
+}

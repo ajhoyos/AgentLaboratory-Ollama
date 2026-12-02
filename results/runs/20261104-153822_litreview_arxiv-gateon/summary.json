@@ -1,0 +1,266 @@
+[
+ {
+  "run_dir": "results/runs/20261104-153822_litreview_arxiv-gateon/r1",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 51,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 674.5,
+    "runs": 1,
+    "model_seconds": 619.1800000000002,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 790848,
+    "tokens_out": 6711,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 1.648806,
+     "all Haiku 5.5": 0.08244030000000001,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": {
+   "inference_exceptions": 0,
+   "experiment_scores": [],
+   "paper_scores": [],
+   "review_scores": []
+  },
+  "wait_logged": true,
+  "sources": null,
+  "lit_review": {
+   "summary_by_source": {
+    "arxiv": 17
+   },
+   "full_text_by_source": {
+    "arXiv": 6
+   },
+   "add_paper": 17,
+   "added": 4,
+   "rejected_by_reason": {
+    "duplicate": 5,
+    "unrelated": 8
+   },
+   "failed": 0,
+   "added_notes": {
+    "gate exhausted (8 rejections)": 2
+   },
+   "added_by_source": {
+    "None": 4
+   },
+   "papers": [
+    {
+     "id": "2410.03595v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces a novel Hopfieldian view of cognition to understand Chain-of-Thought reasoning, which directly relates to the MATH500 benchmark's requirement for multi-step logical deduction. The proposed Representation-of-Thought (RoT) framework enhances robustness and interpretability of CoT"
+    },
+    {
+     "id": "2604.14140v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces LongCoT, a benchmark specifically designed to measure long-horizon chain-of-thought reasoning capabilities, which directly relates to the multi-step nature of MATH500 questions. The benchmark's focus on identifying reasoning limitations in frontier models could inform the devel"
+    },
+    {
+     "id": "2504.16021v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces a context-aware cognitive augmentation framework that adapts interventions based on multimodal behavioral cues, which could inspire novel stability techniques for multi-step mathematical reasoning. The concept of maintaining cognitive flow during complex reasoning tasks directl"
+    },
+    {
+     "id": "2502.13141v2",
+     "title": null,
+     "source": null,
+     "relevance": "This paper presents UniGuardian, a unified defense mechanism for detecting prompt injection, backdoor attacks, and adversarial attacks in LLMs. Since the MATH500 benchmark involves complex mathematical reasoning that could be susceptible to such attacks, understanding how to defend against prompt in"
+    }
+   ]
+  }
+ },
+ {
+  "run_dir": "results/runs/20261104-153822_litreview_arxiv-gateon/r2",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 48,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 374.4,
+    "runs": 1,
+    "model_seconds": 317.69,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 464832,
+    "tokens_out": 7327,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 1.002934,
+     "all Haiku 5.5": 0.0501467,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": null,
+  "wait_logged": true,
+  "sources": null,
+  "lit_review": {
+   "summary_by_source": {
+    "arxiv": 11
+   },
+   "full_text_by_source": {
+    "arXiv": 3
+   },
+   "add_paper": 23,
+   "added": 5,
+   "rejected_by_reason": {
+    "duplicate": 10,
+    "unrelated": 8
+   },
+   "failed": 0,
+   "added_notes": {
+    "gate exhausted (8 rejections)": 2
+   },
+   "added_by_source": {
+    "None": 5
+   },
+   "papers": [
+    {
+     "id": "2604.14140v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces LongCoT, a benchmark for measuring long-horizon chain-of-thought reasoning capabilities, which directly relates to the MATH500 benchmark's requirement for sustained accurate reasoning over multiple steps. The insights from LongCoT's methodology could inform novel prompt enginee"
+    },
+    {
+     "id": "2410.03595v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper presents a Hopfieldian view of chain-of-thought reasoning and introduces the Representation-of-Thought (RoT) framework, which leverages low-dimensional representation spaces to enhance robustness and interpretability of CoT reasoning. This approach directly informs techniques for preventi"
+    },
+    {
+     "id": "2601.03559v2",
+     "title": null,
+     "source": null,
+     "relevance": "This paper proposes DiffCoT, a diffusion-styled chain-of-thought framework that reformulates reasoning as an iterative denoising process with retrospective correction capabilities. This approach directly addresses error accumulation in multi-step mathematical problem solving by enabling correction o"
+    },
+    {
+     "id": "2604.26615v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper presents an AI-native TDD framework that operationalizes structured development principles into prompt-level governance mechanisms, which can inform novel prompt engineering techniques for the MATH500 benchmark by introducing bounded repair loops and validation gates that prevent error pr"
+    },
+    {
+     "id": "2503.09567v5",
+     "title": null,
+     "source": null,
+     "relevance": "This paper provides a comprehensive survey of long chain-of-thought reasoning, including key characteristics like deep reasoning, extensive exploration, and feasible reflection that are crucial for maintaining accuracy across multiple steps in the MATH500 benchmark. Understanding these characteristi"
+    }
+   ]
+  }
+ },
+ {
+  "run_dir": "results/runs/20261104-153822_litreview_arxiv-gateon/r3",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 50,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 586.2,
+    "runs": 1,
+    "model_seconds": 478.70000000000016,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 662232,
+    "tokens_out": 6538,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 1.389844,
+     "all Haiku 5.5": 0.0694922,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": null,
+  "wait_logged": true,
+  "sources": null,
+  "lit_review": {
+   "summary_by_source": {
+    "arxiv": 17
+   },
+   "full_text_by_source": {
+    "arXiv": 5
+   },
+   "add_paper": 18,
+   "added": 4,
+   "rejected_by_reason": {
+    "duplicate": 9,
+    "unrelated": 5
+   },
+   "failed": 0,
+   "added_notes": {},
+   "added_by_source": {
+    "None": 4
+   },
+   "papers": [
+    {
+     "id": "2604.14140v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces LongCoT, a benchmark specifically designed to measure long-horizon chain-of-thought reasoning capabilities by requiring models to navigate graphs of interdependent steps spanning tens to hundreds of thousands of reasoning tokens. The benchmark reveals that even top-performing m"
+    },
+    {
+     "id": "2410.03595v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces the Representation-of-Thought (RoT) framework that leverages Hopfieldian cognitive neuroscience to enhance CoT reasoning robustness and interpretability. This is highly relevant for MATH500 as it provides a novel method for maintaining accurate reasoning chains through manipula"
+    },
+    {
+     "id": "2602.06413v1",
+     "title": null,
+     "source": null,
+     "relevance": "This paper identifies fundamental stability limits in autoregressive reasoning, showing that decision advantage decays exponentially with execution length due to cumulative noise accumulation. This directly informs novel prompt engineering techniques for MATH500 by establishing that long-horizon mat"
+    },
+    {
+     "id": "2601.03559v2",
+     "title": null,
+     "source": null,
+     "relevance": "This paper introduces DiffCoT, a diffusion-styled chain-of-thought framework that reformulates CoT reasoning as an iterative denoising process with retrospective correction capabilities. This approach directly addresses error accumulation in long mathematical reasoning chains by enabling unified gen"
+    }
+   ]
+  }
+ }
+]

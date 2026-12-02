@@ -1,0 +1,74 @@
+{
+  "scorers": [
+    "ollama:gemma4:31b",
+    "ollama:qwen3.8:27b"
+  ],
+  "think": true,
+  "papers": [
+    {
+      "run": "20261105-175323_wr_qwen_r1",
+      "variant": "r1",
+      "writer": "ollama:qwen3.8:27b",
+      "in_loop": 3.7727272727272725,
+      "source_unchanged": true
+    },
+    {
+      "run": "20261105-180946_wr_qwen_r2",
+      "variant": "r2",
+      "writer": "ollama:qwen3.8:27b",
+      "in_loop": 3.295454545454544,
+      "source_unchanged": true
+    },
+    {
+      "run": "20261105-182617_wr_qwen_r3",
+      "variant": "r3",
+      "writer": "ollama:qwen3.8:27b",
+      "in_loop": 2.9772727272727275,
+      "source_unchanged": true
+    },
+    {
+      "run": "20261105-185908_wr_gemma_r1",
+      "variant": "r1",
+      "writer": "ollama:gemma4:31b",
+      "in_loop": 6.363636363636362,
+      "source_unchanged": true
+    },
+    {
+      "run": "20261105-192308_wr_gemma_r2",
+      "variant": "r2",
+      "writer": "ollama:gemma4:31b",
+      "in_loop": 5.34090909090909,
+      "source_unchanged": true
+    },
+    {
+      "run": "20261105-193733_wr_gemma_r3",
+      "variant": "r3",
+      "writer": "ollama:gemma4:31b",
+      "in_loop": 5.568181818181817,
+      "source_unchanged": true
+    }
+  ],
+  "means": {
+    "score|ollama:gemma4:31b|ollama:gemma4:31b": 3.3080808080808075,
+    "score|ollama:gemma4:31b|ollama:qwen3.8:27b": 3.343434343434344,
+    "score|ollama:qwen3.8:27b|ollama:gemma4:31b": 3.2449494949494944,
+    "score|ollama:qwen3.8:27b|ollama:qwen3.8:27b": 3.3181818181818183,
+    "overall|ollama:gemma4:31b|ollama:gemma4:31b": 1.888888888888889,
+    "overall|ollama:gemma4:31b|ollama:qwen3.8:27b": 2.2222222222222223,
+    "overall|ollama:qwen3.8:27b|ollama:gemma4:31b": 2.0,
+    "overall|ollama:qwen3.8:27b|ollama:qwen3.8:27b": 2.3333333333333335
+  },
+  "deltas": {
+    "score|ollama:gemma4:31b": 0.06313131313131315,
+    "score|ollama:qwen3.8:27b": -0.025252525252525526,
+    "overall|ollama:gemma4:31b": -0.11111111111111094,
+    "overall|ollama:qwen3.8:27b": 0.11111111111111116,
+    "score|sum": 0.03787878787878762,
+    "overall|sum": 2.220446049250313e-16
+  },
+  "sources": {
+    "refinement": 18,
+    "cache": 0,
+    "fresh": 18
+  }
+}

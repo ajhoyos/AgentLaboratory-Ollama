@@ -1,0 +1,161 @@
+mle-solver on ollama:qwen3-coder:latest (thinking None), reward ollama:qwen3-coder:latest, 3 steps
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=1128 out=959
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=2476 out=969
+$$$$ CODE REPLACE (success)
+@@@ INIT ATTEMPT: Command Exec // Attempt 0:  Code was successfully replaced.
+$$$ Score: 0.95
+initial_solve: {'step': 'initial_solve', 'seconds': 11.3, 'calls': 2, 'failed_attempts': 0, 'format_repairs': 0, 'code_repairs': 0, 'best_score': 0.95}
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=5236 out=1178
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=7201 out=1364
+     * Attempting repair // try 0*
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=8556 out=1374
+$$$$ CODE EDIT (success)
+@@@ Command Exec // Attempt 0:  Code was successfully edited.
+$$$ Score: 0.95
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=12821 out=1559
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=14762 out=1725
+     * Attempting repair // try 0*
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=16117 out=1735
+$$$$ CODE EDIT (success)
+@@@ Command Exec // Attempt 1:  Code was successfully edited.
+$$$ Score: 0.95
+(569, 30) 0.6274165202108963
+(569, 30) 0.6274165202108963
+Evaluating Logistic Regression model...
+Evaluating MLP model...
+Logistic Regression Results:
+Mean Accuracy: 0.9737 (+/- 0.0333)
+Mean F1 Score: 0.9794 (+/- 0.0255)
+
+MLP Results:
+Mean Accuracy: 0.9772 (+/- 0.0285)
+Mean F1 Score: 0.9821 (+/- 0.0218)
+
+solve 1: {'step': 'solve 1', 'seconds': 13.9, 'calls': 6, 'failed_attempts': 0, 'format_repairs': 0, 'code_repairs': 2, 'best_score': 0.95, 'command': 'Code was successfully edited.'}
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=21863 out=1924
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=23808 out=2047
+     * Attempting repair // try 0*
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=25163 out=2057
+$$$$ CODE EDIT (success)
+@@@ Command Exec // Attempt 0:  Code was successfully edited.
+$$$ Score: 0.95
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=30889 out=2351
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=32939 out=2597
+     * Attempting repair // try 0*
+Current experiment cost = $0.0, ** Approximate values, may not reflect true cost
+Tokens so far: ollama:qwen3-coder:latest: in=34294 out=2607
+$$$$ CODE EDIT (success)
+@@@ Command Exec // Attempt 1:  Code was successfully edited.
+$$$ Score: 0.95
+(569, 30) 0.6274165202108963
+(569, 30) 0.6274165202108963
+Evaluating Logistic Regression model...
+Evaluating MLP model...
+Logistic Regression Results:
+Mean Accuracy: 0.9737 (+/- 0.0333)
+Mean F1 Score: 0.9794 (+/- 0.0255)
+
+MLP Results:
+Mean Accuracy: 0.9772 (+/- 0.0285)
+Mean F1 Score: 0.9821 (+/- 0.0218)
+
+solve 2: {'step': 'solve 2', 'seconds': 17.4, 'calls': 6, 'failed_attempts': 0, 'format_repairs': 0, 'code_repairs': 2, 'best_score': 0.95, 'command': 'Code was successfully edited.'}
+{
+ "config": "experiment_configs/MATH_ollama_minimal.yaml",
+ "model": "ollama:qwen3-coder:latest",
+ "think": null,
+ "reward_model": "ollama:qwen3-coder:latest",
+ "steps": [
+  {
+   "step": "initial_solve",
+   "seconds": 11.3,
+   "calls": 2,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "code_repairs": 0,
+   "best_score": 0.95
+  },
+  {
+   "step": "solve 1",
+   "seconds": 13.9,
+   "calls": 6,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "code_repairs": 2,
+   "best_score": 0.95,
+   "command": "Code was successfully edited."
+  },
+  {
+   "step": "solve 2",
+   "seconds": 17.4,
+   "calls": 6,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "code_repairs": 2,
+   "best_score": 0.95,
+   "command": "Code was successfully edited."
+  }
+ ],
+ "steps_completed": 3,
+ "total_seconds": 44.6,
+ "final_reward_score": 0.95,
+ "calls": 14,
+ "failed_attempts": 0,
+ "tokens_in": 34294,
+ "tokens_out": 2607,
+ "malformed_responses": 0,
+ "code_repairs": [
+  "edit",
+  "edit",
+  "edit",
+  "edit"
+ ],
+ "command_outcomes": {
+  "edit ok": 4,
+  "edit failed": 0,
+  "replace ok": 1,
+  "replace failed": 0
+ },
+ "edit_execution_failures": 4,
+ "executions_with_line_number_artifacts": 0,
+ "rerun_ok": true,
+ "rerun_numbers_match": true,
+ "stored_numbers": [
+  "0.6274165202108963",
+  "0.6274165202108963",
+  "0.9737",
+  "0.0333",
+  "0.9794",
+  "0.0255",
+  "0.9772",
+  "0.0285",
+  "0.9821",
+  "0.0218"
+ ],
+ "rerun_numbers": [
+  "0.6274165202108963",
+  "0.6274165202108963",
+  "0.9737",
+  "0.0333",
+  "0.9794",
+  "0.0255",
+  "0.9772",
+  "0.0285",
+  "0.9821",
+  "0.0218"
+ ]
+}
+exit 0

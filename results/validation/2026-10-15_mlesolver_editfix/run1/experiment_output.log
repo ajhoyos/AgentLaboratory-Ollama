@@ -1,0 +1,12 @@
+(569, 30) 0.6274165202108963
+(569, 30) 0.6274165202108963
+Evaluating Logistic Regression model...
+Evaluating MLP model...
+
+Logistic Regression Results:
+Mean Accuracy: 0.9737 (+/- 0.0333)
+Mean F1 Score: 0.9794 (+/- 0.0255)
+
+MLP Results:
+Mean Accuracy: 0.9772 (+/- 0.0285)
+Mean F1 Score: 0.9821 (+/- 0.0218)

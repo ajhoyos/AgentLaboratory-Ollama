@@ -1,0 +1,75 @@
+{
+ "config": "experiment_configs/MATH_ollama_minimal.yaml",
+ "model": "ollama:qwen3-coder:latest",
+ "think": null,
+ "reward_model": "ollama:qwen3-coder:latest",
+ "steps": [
+  {
+   "step": "initial_solve",
+   "seconds": 15.8,
+   "calls": 2,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "code_repairs": 0,
+   "best_score": 0.95
+  },
+  {
+   "step": "solve 1",
+   "seconds": 11.6,
+   "calls": 5,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "code_repairs": 1,
+   "best_score": 0.95,
+   "command": "Code was successfully edited."
+  },
+  {
+   "step": "solve 2",
+   "seconds": 12.8,
+   "calls": 5,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "code_repairs": 1,
+   "best_score": 0.95,
+   "command": "Code was successfully edited."
+  }
+ ],
+ "steps_completed": 3,
+ "total_seconds": 42.3,
+ "final_reward_score": 0.95,
+ "calls": 12,
+ "failed_attempts": 0,
+ "tokens_in": 27972,
+ "tokens_out": 2503,
+ "malformed_responses": 0,
+ "code_repairs": [
+  "edit",
+  "edit"
+ ],
+ "rerun_ok": true,
+ "rerun_numbers_match": true,
+ "stored_numbers": [
+  "0.6274165202108963",
+  "0.6274165202108963",
+  "0.9737",
+  "0.0333",
+  "0.9794",
+  "0.0255",
+  "0.9772",
+  "0.0285",
+  "0.9821",
+  "0.0218"
+ ],
+ "rerun_numbers": [
+  "0.6274165202108963",
+  "0.6274165202108963",
+  "0.9737",
+  "0.0333",
+  "0.9794",
+  "0.0255",
+  "0.9772",
+  "0.0285",
+  "0.9821",
+  "0.0218"
+ ]
+}

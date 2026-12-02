@@ -1,0 +1,57 @@
+{
+ "trials": 5,
+ "models": {
+  "ollama:qwen3:14b": {
+   "MLE reward / SCORE": {
+    "first_pass": 5,
+    "after_repair": 5,
+    "errors": 0,
+    "think_stripped": 0,
+    "unfenced_accepted": 5,
+    "median_latency_s": 8.8,
+    "trials": [
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 1,
+      "latency": 10.804529905319214,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 1,
+      "latency": 8.800646543502808,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 1,
+      "latency": 5.006764650344849,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 1,
+      "latency": 6.6709349155426025,
+      "think_stripped": 0
+     },
+     {
+      "first_valid": true,
+      "repaired": false,
+      "final_valid": true,
+      "unfenced_accepted": 1,
+      "latency": 11.506974220275879,
+      "think_stripped": 0
+     }
+    ]
+   }
+  }
+ }
+}

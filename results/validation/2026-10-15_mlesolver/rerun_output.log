@@ -1,0 +1,9 @@
+(569, 30) 0.6274165202108963
+(569, 30) 0.6274165202108963
+Evaluating Logistic Regression:
+Logistic Regression Accuracy: 0.9737 (+/- 0.0333)
+Logistic Regression F1: 0.9794 (+/- 0.0255)
+Evaluating MLP:
+MLP Accuracy: 0.9772 (+/- 0.0285)
+MLP F1: 0.9821 (+/- 0.0218)
+Analysis complete. Figures saved as Figure_1.png and Figure_2.png

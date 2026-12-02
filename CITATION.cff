@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: >-
+  AgentLaboratory-Ollama is a local-model (Ollama) fork of Agent Laboratory. If you use it, please cite the
+  original Agent Laboratory paper (preferred-citation below).
+title: "AgentLaboratory-Ollama"
+type: software
+license: MIT
+authors:
+  - given-names: Angello
+    family-names: Hoyos
+references:
+  - type: software
+    title: "Agent Laboratory"
+    authors:
+      - given-names: Samuel
+        family-names: Schmidgall
+    repository-code: "https://github.com/SamuelSchmidgall/AgentLaboratory"
+    license: MIT
+preferred-citation:
+  type: article
+  title: "Agent Laboratory: Using LLM Agents as Research Assistants"
+  authors:
+    - given-names: Samuel
+      family-names: Schmidgall
+    - given-names: Yusheng
+      family-names: Su
+    - given-names: Ze
+      family-names: Wang
+    - given-names: Ximeng
+      family-names: Sun
+    - given-names: Jialian
+      family-names: Wu
+    - given-names: Xiaodong
+      family-names: Yu
+    - given-names: Jiang
+      family-names: Liu
+    - given-names: Michael
+      family-names: Moor
+    - given-names: Zicheng
+      family-names: Liu
+    - given-names: Emad
+      family-names: Barsoum
+  year: 2025
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2501.04227"
+      description: arXiv identifier
+  url: "https://arxiv.org/abs/2501.04227"

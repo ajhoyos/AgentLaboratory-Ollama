@@ -1,0 +1,102 @@
+{
+ "run_dir": "results/runs/20261105-185908_wr_gemma_r1/paper0_lab1",
+ "subtasks": [
+  {
+   "subtask": "report writing",
+   "calls": 21,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 1238.7,
+   "runs": 1,
+   "model_seconds": 581.83,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 282510,
+   "tokens_out": 12932,
+   "scoring_tokens_in": 30733,
+   "scoring_tokens_out": 3030,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "gemma4:31b"
+   ],
+   "think": "off",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.69434,
+    "all Haiku 5.5": 0.034717,
+    "hybrid (2.7)": 0.6071623
+   }
+  },
+  {
+   "subtask": "report refinement",
+   "calls": 3,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 195.1,
+   "runs": 1,
+   "model_seconds": 195.12,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 29946,
+   "tokens_out": 6068,
+   "scoring_tokens_in": 29946,
+   "scoring_tokens_out": 6068,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "gemma4:31b"
+   ],
+   "think": "on",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.120572,
+    "all Haiku 5.5": 0.0060286,
+    "hybrid (2.7)": 0.0060286
+   }
+  }
+ ],
+ "log": {
+  "inference_exceptions": 0,
+  "experiment_scores": [],
+  "paper_scores": [
+   6.363636363636362
+  ],
+  "review_scores": [
+   3.4090909090909087,
+   3.9772727272727266,
+   3.295454545454544
+  ]
+ },
+ "wait_logged": true,
+ "sources": {
+  "from": "sources.jsonl",
+  "rows": [
+   {
+    "subtask": "report writing",
+    "source": "arxiv",
+    "retries": 7,
+    "backoff_seconds": 440.0,
+    "gave_up": 0,
+    "skipped": 0,
+    "errors": 0
+   }
+  ],
+  "total": {
+   "retries": 7,
+   "backoff_seconds": 440.0,
+   "gave_up": 0,
+   "skipped": 0,
+   "errors": 0
+  }
+ },
+ "lit_review": null
+}

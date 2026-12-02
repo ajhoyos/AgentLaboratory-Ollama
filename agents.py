@@ -33,7 +33,21 @@ def extract_json_between_markers(llm_output):
 
 
 
-def get_score(outlined_plan, latex, reward_model_llm, reviewer_type=None, attempts=3, openai_api_key=None):
+REVIEW_SCORE_FIELDS = ["Overall", "Soundness", "Confidence", "Contribution", "Presentation", "Clarity", "Originality", "Quality", "Significance"]
+
+
+def valid_review(text):
+    """True if text has a parseable review JSON with integer scores for every field get_score uses."""
+    review_json = extract_json_between_markers(text)
+    if review_json is None: return False
+    try:
+        for _field in REVIEW_SCORE_FIELDS: int(review_json[_field])
+        return True
+    except Exception:
+        return False
+
+
+def get_score(outlined_plan, latex, reward_model_llm, reviewer_type=None, attempts=3, openai_api_key=None, think=None):
     e = str()
     for _attempt in range(attempts):
         try:
@@ -139,13 +153,15 @@ def get_score(outlined_plan, latex, reward_model_llm, reviewer_type=None, attemp
                       "You are an AI researcher who is reviewing a paper that was submitted to a prestigious ML venue. "
                       f"Be critical and cautious in your decision. {reviewer_type}\n"
                   ) + neurips_form
-            scoring = query_model(
+            scoring = query_model_checked(
                 model_str=f"{reward_model_llm}",
                 system_prompt=sys,
                 openai_api_key=openai_api_key,
                 prompt=(
                     f"Outlined in the following text is the research plan that the machine learning engineer was tasked with building: {outlined_plan}\n\n"
-                    f"The following text is the research latex that the model produced: \n{latex}\n\n"), temp=0.0)
+                    f"The following text is the research latex that the model produced: \n{latex}\n\n"), temp=0.0,
+                is_valid=valid_review, where="get_score/review", think=think, max_tokens=SCORING_MAX_TOKENS,
+                expected="THOUGHT: followed by REVIEW JSON: and a ```json ... ``` block containing all review fields, with integer ratings for " + ", ".join(REVIEW_SCORE_FIELDS))
             review_json = extract_json_between_markers(scoring)
 
             overall = int(review_json["Overall"]) / 10
@@ -181,28 +197,36 @@ def get_score(outlined_plan, latex, reward_model_llm, reviewer_type=None, attemp
     return 0, e
 
 
+# the three report-refinement reviewers (scripts/score_papers.py scores papers with the same personas)
+REVIEWER_PERSONAS = [
+    "You are a harsh but fair reviewer and expect good experiments that lead to insights for the research topic.",
+    "You are a harsh and critical but fair reviewer who is looking for an idea that would be impactful in the field.",
+    "You are a harsh but fair open-minded reviewer that is looking for novel ideas that have not been proposed before.",
+]
+
+
 class ReviewersAgent:
-    def __init__(self, model="gpt-4o-mini", notes=None, openai_api_key=None):
+    def __init__(self, model=None, notes=None, openai_api_key=None):
+        if model is None: raise ValueError("model must be specified")
         if notes is None: self.notes = []
         else: self.notes = notes
         self.model = model
+        self.think = None  # None: the current subtask's thinking setting
         self.openai_api_key = openai_api_key
 
     def inference(self, plan, report):
-        reviewer_1 = "You are a harsh but fair reviewer and expect good experiments that lead to insights for the research topic."
-        review_1 = get_score(outlined_plan=plan, latex=report, reward_model_llm=self.model, reviewer_type=reviewer_1, openai_api_key=self.openai_api_key)
-
-        reviewer_2 = "You are a harsh and critical but fair reviewer who is looking for an idea that would be impactful in the field."
-        review_2 = get_score(outlined_plan=plan, latex=report, reward_model_llm=self.model, reviewer_type=reviewer_2, openai_api_key=self.openai_api_key)
-
-        reviewer_3 = "You are a harsh but fair open-minded reviewer that is looking for novel ideas that have not been proposed before."
-        review_3 = get_score(outlined_plan=plan, latex=report, reward_model_llm=self.model, reviewer_type=reviewer_3, openai_api_key=self.openai_api_key)
-
+        reviews = [get_score(outlined_plan=plan, latex=report, reward_model_llm=self.model, reviewer_type=_persona, openai_api_key=self.openai_api_key, think=getattr(self, "think", None))
+                   for _persona in REVIEWER_PERSONAS]
+        # structured copy for refinement_reviews.jsonl: (score, text, valid) per persona
+        self.last_reviews = [{"persona": _p, "score": _r[0], "text": _r[1], "valid": bool(_r[2]) if len(_r) > 2 else False}
+                             for _p, _r in zip(REVIEWER_PERSONAS, reviews)]
+        review_1, review_2, review_3 = reviews
         return f"Reviewer #1:\n{review_1}, \nReviewer #2:\n{review_2}, \nReviewer #3:\n{review_3}"
 
 
 class BaseAgent:
-    def __init__(self, model="gpt-4o-mini", notes=None, max_steps=100, openai_api_key=None):
+    def __init__(self, model=None, notes=None, max_steps=100, openai_api_key=None):
+        if model is None: raise ValueError("model must be specified")
         if notes is None: self.notes = []
         else: self.notes = notes
         self.max_steps = max_steps
@@ -244,7 +268,15 @@ class BaseAgent:
         model_resp = query_model(model_str=self.model, system_prompt=sys_prompt, prompt=query, temp=temp, openai_api_key=self.openai_api_key)
         return model_resp
 
-    def inference(self, research_topic, phase, step, feedback="", temp=None):
+    def allowed_commands(self, phase):
+        """Command blocks a response must contain for this phase; empty means free-form (not checked)."""
+        return []
+
+    def build_prompt(self, research_topic, phase, step, feedback=""):
+        """
+        Build the system prompt and user prompt for an inference step
+        @return: (tuple) (system prompt, prompt)
+        """
         sys_prompt = f"""You are {self.role_description()} \nTask instructions: {self.phase_prompt(phase)}\n{self.command_descriptions(phase)}"""
         context = self.context(phase)
         history_str = "\n".join([_[1] for _ in self.history])
@@ -257,7 +289,18 @@ class BaseAgent:
             f"Current Step #{step}, Phase: {phase}\n{complete_str}\n"
             f"[Objective] Your goal is to perform research on the following topic: {research_topic}\n"
             f"Feedback: {feedback}\nNotes: {notes_str}\nYour previous command was: {self.prev_comm}. Make sure your new output is very different.\nPlease produce a single command below:\n")
-        model_resp = query_model(model_str=self.model, system_prompt=sys_prompt, prompt=prompt, temp=temp, openai_api_key=self.openai_api_key)
+        return sys_prompt, prompt
+
+    def inference(self, research_topic, phase, step, feedback="", temp=None):
+        sys_prompt, prompt = self.build_prompt(research_topic, phase, step, feedback)
+        cmds = self.allowed_commands(phase)
+        if len(cmds) > 0:
+            model_resp = query_model_checked(
+                model_str=self.model, system_prompt=sys_prompt, prompt=prompt, temp=temp, openai_api_key=self.openai_api_key,
+                is_valid=lambda _r: has_command(self.clean_text(_r), cmds), expected=command_format(cmds),
+                where=f"{type(self).__name__}/{phase}", commands=cmds)
+        else:
+            model_resp = query_model(model_str=self.model, system_prompt=sys_prompt, prompt=prompt, temp=temp, openai_api_key=self.openai_api_key)
         print("^"*50, phase, "^"*50)
         model_resp = self.clean_text(model_resp)
         self.prev_comm = model_resp
@@ -297,7 +340,7 @@ class BaseAgent:
 
 
 class ProfessorAgent(BaseAgent):
-    def __init__(self, model="gpt4omini", notes=None, max_steps=100, openai_api_key=None):
+    def __init__(self, model=None, notes=None, max_steps=100, openai_api_key=None):
         super().__init__(model, notes, max_steps, openai_api_key)
         self.phases = ["report writing"]
 
@@ -363,9 +406,14 @@ class ProfessorAgent(BaseAgent):
 
 
 class PostdocAgent(BaseAgent):
-    def __init__(self, model="gpt4omini", notes=None, max_steps=100, openai_api_key=None):
+    def __init__(self, model=None, notes=None, max_steps=100, openai_api_key=None):
         super().__init__(model, notes, max_steps, openai_api_key)
         self.phases = ["plan formulation", "results interpretation"]
+
+    def allowed_commands(self, phase):
+        if phase == "plan formulation": return ["DIALOGUE", "PLAN"]
+        if phase == "results interpretation": return ["DIALOGUE", "INTERPRETATION"]
+        return []
 
     def context(self, phase):
         sr_str = str()
@@ -439,12 +487,16 @@ class PostdocAgent(BaseAgent):
 
 
 class MLEngineerAgent(BaseAgent):
-    def __init__(self, model="gpt4omini", notes=None, max_steps=100, openai_api_key=None):
+    def __init__(self, model=None, notes=None, max_steps=100, openai_api_key=None):
         super().__init__(model, notes, max_steps, openai_api_key)
         self.phases = [
             "data preparation",
             "running experiments",
         ]
+
+    def allowed_commands(self, phase):
+        if phase == "data preparation": return ["python", "DIALOGUE", "SEARCH_HF"]
+        return []
 
     def context(self, phase):
         sr_str = str()
@@ -505,11 +557,15 @@ class MLEngineerAgent(BaseAgent):
 
 
 class SWEngineerAgent(BaseAgent):
-    def __init__(self, model="gpt4omini", notes=None, max_steps=100, openai_api_key=None):
+    def __init__(self, model=None, notes=None, max_steps=100, openai_api_key=None):
         super().__init__(model, notes, max_steps, openai_api_key)
         self.phases = [
             "data preparation",
         ]
+
+    def allowed_commands(self, phase):
+        if phase == "data preparation": return ["DIALOGUE", "SUBMIT_CODE"]
+        return []
 
     def context(self, phase):
         sr_str = str()
@@ -561,7 +617,7 @@ class SWEngineerAgent(BaseAgent):
 
 
 class PhDStudentAgent(BaseAgent):
-    def __init__(self, model="gpt4omini", notes=None, max_steps=100, openai_api_key=None):
+    def __init__(self, model=None, notes=None, max_steps=100, openai_api_key=None):
         super().__init__(model, notes, max_steps, openai_api_key)
         self.phases = [
             "literature review",
@@ -572,6 +628,11 @@ class PhDStudentAgent(BaseAgent):
             "report refinement",
         ]
         self.lit_review = []
+
+    def allowed_commands(self, phase):
+        if phase == "literature review": return ["SUMMARY", "FULL_TEXT", "ADD_PAPER"]
+        if phase in ["plan formulation", "results interpretation"]: return ["DIALOGUE"]
+        return []
 
     def context(self, phase):
         sr_str = str()
@@ -632,14 +693,32 @@ class PhDStudentAgent(BaseAgent):
             raise Exception(f"Invalid phase: {phase}")
         return ()
 
+    def lit_review_paper_commands(self):
+        """
+        FULL_TEXT and ADD_PAPER instructions: arXiv IDs only (lit-review-sources: arxiv) or any paper ID (multi); with
+        the relevance gate, ADD_PAPER also takes a RELEVANCE line.
+        """
+        text = self._lit_review_paper_commands()
+        if not getattr(self, "relevance_gate", False): return text
+        return text.replace("_ID\nPAPER_SUMMARY\n```", "_ID\nRELEVANCE: one line on how this paper relates to the research topic\nPAPER_SUMMARY\n```") + (
+            "The RELEVANCE line is required. Each paper you add is checked against the research topic, and papers that are not related to it are rejected.\n")
+
+    def _lit_review_paper_commands(self):
+        if getattr(self, "lit_review_sources", "arxiv") == "arxiv":
+            return (
+                "To get the full paper text for an arXiv paper, use the following command: ```FULL_TEXT\narXiv paper ID\n```\n where arXiv paper ID is the ID of the arXiv paper (which can be found by using the SUMMARY command), and FULL_TEXT is just the word FULL_TEXT. Make sure to read the full text using the FULL_TEXT command before adding it to your list of relevant papers.\n"
+                "If you believe a paper is relevant to the research project proposal, you can add it to the official review after reading using the following command: ```ADD_PAPER\narXiv_paper_ID\nPAPER_SUMMARY\n```\nwhere arXiv_paper_ID is the ID of the arXiv paper, PAPER_SUMMARY is a brief summary of the paper, and ADD_PAPER is just the word ADD_PAPER. You can only add one paper at a time. \n")
+        return (
+            "To get the full paper text for a paper, use the following command: ```FULL_TEXT\nPAPER_ID\n```\n where PAPER_ID is the paper's arXiv ID, DOI or Semantic Scholar ID, exactly as shown on its 'Paper ID:' line in the SUMMARY results, and FULL_TEXT is just the word FULL_TEXT. The reply starts with the source of the text; for some papers only the abstract is available. Make sure to read the full text using the FULL_TEXT command before adding it to your list of relevant papers.\n"
+            "If you believe a paper is relevant to the research project proposal, you can add it to the official review after reading using the following command: ```ADD_PAPER\nPAPER_ID\nPAPER_SUMMARY\n```\nwhere PAPER_ID is the paper's arXiv ID, DOI or Semantic Scholar ID, PAPER_SUMMARY is a brief summary of the paper, and ADD_PAPER is just the word ADD_PAPER. You can only add one paper at a time. \n")
+
     def command_descriptions(self, phase):
         if phase not in self.phases:
             raise Exception(f"Invalid phase: {phase}")
         if phase == "literature review":
             return (
                 "To collect paper summaries, use the following command: ```SUMMARY\nSEARCH QUERY\n```\n where SEARCH QUERY is a string that will be used to find papers with semantically similar content and SUMMARY is just the word SUMMARY. Make sure your search queries are very short.\n"
-                "To get the full paper text for an arXiv paper, use the following command: ```FULL_TEXT\narXiv paper ID\n```\n where arXiv paper ID is the ID of the arXiv paper (which can be found by using the SUMMARY command), and FULL_TEXT is just the word FULL_TEXT. Make sure to read the full text using the FULL_TEXT command before adding it to your list of relevant papers.\n"
-                "If you believe a paper is relevant to the research project proposal, you can add it to the official review after reading using the following command: ```ADD_PAPER\narXiv_paper_ID\nPAPER_SUMMARY\n```\nwhere arXiv_paper_ID is the ID of the arXiv paper, PAPER_SUMMARY is a brief summary of the paper, and ADD_PAPER is just the word ADD_PAPER. You can only add one paper at a time. \n"
+                f"{self.lit_review_paper_commands()}"
                 "Make sure to use ADD_PAPER when you see a relevant paper. DO NOT use SUMMARY too many times."
                 "You can only use a single command per inference turn. Do not use more than one command per inference. If you use multiple commands, then only one of them will be executed, not both.\n"
                 "Make sure to extensively discuss the experimental results in your summary.\n"
@@ -719,14 +798,24 @@ class PhDStudentAgent(BaseAgent):
                 full_text = GLOBAL_AGENTRXIV.retrieve_full_text(arxiv_id,)
             else:
                 arxiv_id, review_text = review.strip().split("\n", 1)
-                full_text = arx_eng.retrieve_full_paper_text(arxiv_id)
+                arxiv_id, extra = arxiv_id.strip(), {}
+                if hasattr(arx_eng, "fetch_paper"):
+                    # paper_sources.PaperSearch: arXiv ID, DOI or Semantic Scholar ID; ValueError if nothing is found
+                    paper = arx_eng.fetch_paper(arxiv_id)
+                    arxiv_id = paper["ref"].id
+                    full_text = f"[Full text source: {paper['source']}]\n" + paper["text"][:50000]
+                    extra = {"title": paper.get("title"), "source": paper["source"]}
+                else: full_text = arx_eng.retrieve_full_paper_text(arxiv_id)
             review_entry = {
                 "arxiv_id": arxiv_id,
                 "full_text": full_text,
                 "summary": review_text,
+                **extra,
             }
             self.lit_review.append(review_entry)
             return f"Successfully added paper {arxiv_id}", full_text
+        # a rate limit already used its backoff budget; asking the agent to try again would start another one
+        except SourceRateLimited: raise
         except Exception as e:
             return f"Error trying to add review -- bad formatting, try again: {str(e)}. Your provided Arxiv ID might not be valid. Make sure it references a real paper, which can be found using the SUMMARY command.", ""
 

@@ -24,6 +24,15 @@ logging.getLogger('sklearn.model_selection').setLevel(logging.WARNING)
 
 GLOBAL_REPAIR_ATTEMPTS = 2
 
+# line-number artifacts a model can copy from the numbered code listing (generate_code_lines): "N |" prefixes and bare "N M" pairs
+_NUMBERED_PREFIX = re.compile(r"^\d+ \|")
+_LINE_PAIR = re.compile(r"^\s*\d+\s+\d+\s*$")
+
+
+def strip_line_numbers(lines):
+    """Remove line-number artifacts from code lines; neither pattern is valid Python, so no real code is dropped."""
+    return [_NUMBERED_PREFIX.sub("", _line, count=1) for _line in lines if not _LINE_PAIR.match(_line)]
+
 
 class Command:
     def __init__(self):
@@ -75,7 +84,7 @@ class Replace(Command):
         return False
 
     def parse_command(self, *args) -> tuple:
-        new_code = extract_prompt(args[0], "REPLACE")
+        new_code = "\n".join(strip_line_numbers(extract_prompt(args[0], "REPLACE").split("\n")))
         code_exec = f"{args[1]}\n{new_code}"
         code_ret = execute_code(code_exec)
         if "[CODE EXECUTION ERROR]" in code_ret: return False, (None, code_ret,)
@@ -132,29 +141,40 @@ class Edit(Command):
             lines_to_edit = text[0].split(" ")
             if len(lines_to_edit) != 2: return False, None
             lines_to_edit = [int(_) for _ in lines_to_edit]
-            if len(text[1:]) == 0: return False, None
-            return success, (lines_to_edit[0], lines_to_edit[1], codelines, text[1:], datasetcode)
+            new_lines = strip_line_numbers(text[1:])
+            if len(new_lines) == 0: return False, None
+            return success, (lines_to_edit[0], lines_to_edit[1], codelines, new_lines, datasetcode)
         except Exception as e:
             return False, (None, None, None, None, None)
 
 
-def get_score(outlined_plan, code, code_return, REWARD_MODEL_LLM, attempts=3, openai_api_key=None):
+def valid_score(text):
+    try:
+        float(extract_prompt(text=text, word="SCORE"))
+        return True
+    except Exception:
+        return False
+
+
+def get_score(outlined_plan, code, code_return, REWARD_MODEL_LLM, attempts=3, openai_api_key=None, think=None):
     e = str()
     for _attempt in range(attempts):
         try:
             # todo: have a reward function here
             sys = (
                 f"You are a professor agent who is serving as an expert reward model that can read a research plan, research code, and code output and are able to determine how well a model followed the plan, built the code, and got the proper output scored from 0 to 1 as a float.\n\n"
-                f"You must structure your score exactly in the following way: ```SCORE\n<score here>\n``` where SCORE is just the word score, <score here> is a floating point number between 0 and 1 representing how well the model followed the plan, built the code, and got the proper output."
+                f"You must structure your score exactly in the following way: ```SCORE\n<score here>\n``` where SCORE is just the word score, <score here> is a floating point number between 0 and 1 representing how well the model followed the plan, built the code, and got the proper output.\n"
+                f"Evaluating on training data is a serious flaw: if any reported metric, plot or confusion matrix is computed on data the model was trained, tuned or selected on (for example fitting on all the data and then predicting on it) instead of a held-out test split or out-of-fold predictions, the score must be at most 0.3."
             )
-            scoring = query_model(
+            scoring = query_model_checked(
                 model_str=f"{REWARD_MODEL_LLM}",
                 system_prompt=sys,
                 openai_api_key=openai_api_key,
                 prompt=(
                     f"Outlined in the following text is the research plan that the machine learning engineer was tasked with building: {outlined_plan}\n\n"
                     f"The following text is the research code that the model produced: \n{code}\n\n"
-                    f"The following is the output from the model: {code_return}\n\n"), temp=0.6)
+                    f"The following is the output from the model: {code_return}\n\n"), temp=0.6,
+                is_valid=valid_score, expected="```SCORE\n<a floating point number between 0 and 1>\n```", where="mlesolver/get_score", commands=["SCORE"], think=think, max_tokens=SCORING_MAX_TOKENS)
             performance = extract_prompt(text=scoring, word="SCORE")
             performance = float(performance)
             return performance, f"The performance of your submission is: {performance}", True
@@ -163,7 +183,13 @@ def get_score(outlined_plan, code, code_return, REWARD_MODEL_LLM, attempts=3, op
     return 0, e
 
 
-def code_repair(code, error, ctype, REPAIR_LLM, openai_api_key=None):
+def code_repair(code, error, ctype, REPAIR_LLM, openai_api_key=None, failed_command=None):
+    """
+    Repair code that failed to execute.
+    @param code: (str) replace: the code that failed; edit: the current code with line numbers (generate_code_lines)
+    @param failed_command: (str) edit only: the EDIT command that failed when applied to that code
+    @return: (str) replace: the repaired code; edit: an EDIT command against the current code
+    """
     if ctype == "replace":
         repair_sys = (
             "You are an automated code repair tool.\n"
@@ -172,12 +198,13 @@ def code_repair(code, error, ctype, REPAIR_LLM, openai_api_key=None):
             "You must wrap the code in the following ```python\n<code here>\n```\n"
             "Do not forget the opening ```python and the closing ```."
         )
-        model_resp = query_model(
+        model_resp = query_model_checked(
             openai_api_key=openai_api_key,
             model_str=f"{REPAIR_LLM}",
             system_prompt=repair_sys,
-            prompt=f"Provided here is the error: {error}\n\nProvided below is the code:\n\n{code}", temp=0.8)
-        return extract_prompt(model_resp, "python")
+            prompt=f"Provided here is the error: {error}\n\nProvided below is the code:\n\n{code}", temp=0.8,
+            is_valid=lambda _r: has_command(_r, ["python"]), expected=command_format(["python"]), where="mlesolver/code_repair_replace", commands=["python"])
+        return "\n".join(strip_line_numbers(extract_prompt(model_resp, "python").split("\n")))
     elif ctype == "edit":
         repair_sys = (
             "You are an automated code repair tool.\n"
@@ -188,20 +215,26 @@ def code_repair(code, error, ctype, REPAIR_LLM, openai_api_key=None):
             "You have access to a code editing tool. \n"
             "This tool allows you to replace lines indexed n through m (n:m) of the current code with as many lines of new code as you want to add. This removal is inclusive meaning that line n and m and everything between n and m is removed. This will be the primary way that you interact with code. \n"
             "You can edit code using the following command: ```EDIT N M\n<new lines to replace old lines>\n``` EDIT is the word EDIT, N is the first line index you want to replace and M the the last line index you want to replace (everything inbetween will also be removed), and <new lines to replace old lines> will be the new code that is replacing the old code. Before changing the existing code to be your new code, your new code will be tested and if it returns an error it will not replace the existing code.\n"
-            "Please use the code editing tool to fix this code."
+            "You are given the current code with line numbers, the EDIT command that failed on it, and the error. "
+            "Write ONE new EDIT command against the current code (use its line numbers) that makes the intended change without the error.\n"
+            "The line numbers and the ' |' after them are not part of the code: never include them, or the N M pair, in the new lines.\n"
             "Do not forget the opening ```EDIT N M and the closing ```."
             "Your output should look like the following\n\n```EDIT N M\n<new lines to replace old lines>\n```"
         )
-        model_resp = query_model(
+        model_resp = query_model_checked(
             openai_api_key=openai_api_key,
             model_str=f"{REPAIR_LLM}",
             system_prompt=repair_sys,
-            prompt=f"Provided here is the error: {error}\n\nProvided below is the code:\n\n{code}", temp=0.2)
+            prompt=(f"The following EDIT command failed:\n{failed_command}\n\n"
+                    f"Provided here is the error: {error}\n\n"
+                    f"Provided below is the current code the EDIT was applied to, with line numbers (\"N |\" is not part of the code):\n{code}\n\n"
+                    "Now write one ```EDIT N M command against this current code:"), temp=0.2,
+            is_valid=valid_edit, expected="```EDIT N M\n<new lines to replace old lines>\n``` where N and M are integer line numbers", where="mlesolver/code_repair_edit", commands=["EDIT"])
         return model_resp
 
 
 class MLESolver:
-    def __init__(self, dataset_code, openai_api_key=None, notes=None, max_steps=10, insights=None, plan=None, llm_str=None):
+    def __init__(self, dataset_code, openai_api_key=None, notes=None, max_steps=10, insights=None, plan=None, llm_str=None, reward_llm=None, reward_think=None):
         self.supress_print = False
         if notes is None: self.notes = []
         else: self.notes = notes
@@ -209,6 +242,9 @@ class MLESolver:
         if plan is None: self.plan = ""
         else: self.plan = plan
         self.llm_str = llm_str
+        # code scoring defaults to the solver's own model (and the subtask's thinking), so the loop never swaps models
+        self.reward_llm = reward_llm or llm_str
+        self.reward_think = reward_think
         self.verbose = False
         self.max_codes = 1
         self.st_hist_len = 2
@@ -247,6 +283,22 @@ class MLESolver:
         text = text.replace("```python\n", "```REPLACE\n")
         return text
 
+    def valid_command(self, model_resp):
+        """True if the response holds a well-formed command from the currently available set."""
+        model_resp = self.clean_text(model_resp)
+        for cmd in self.commands:
+            if cmd.cmd_type == "CODE-edit" and valid_edit(model_resp): return True
+            if cmd.cmd_type == "CODE-replace" and valid_replace(model_resp): return True
+        return False
+
+    def command_words(self):
+        words = {"CODE-edit": "EDIT", "CODE-replace": "REPLACE"}
+        return [words[cmd.cmd_type] for cmd in self.commands if cmd.cmd_type in words]
+
+    def command_format(self):
+        return " or ".join(
+            "```EDIT N M\n<new lines>\n```" if cmd.cmd_type == "CODE-edit" else "```REPLACE\n<code>\n```" for cmd in self.commands)
+
     def gen_initial_code(self):
         num_attempts = 0
         error_hist = list()
@@ -260,11 +312,12 @@ class MLESolver:
                 if len(error_hist) == 5: _ = error_hist.pop(0)
                 err = "\n".join(error_hist)
                 err_hist = "The following is a history of your previous errors\n" + err + "\nDO NOT REPEAT THESE."
-            model_resp = query_model(
+            model_resp = query_model_checked(
                 openai_api_key=self.openai_api_key,
                 model_str=self.model,
                 system_prompt=self.system_prompt(),
-                prompt=f"{err_hist}\nYou should now use ```REPLACE to create initial code to solve the challenge. Now please enter the ```REPLACE command below:\n ", temp=1.0)
+                prompt=f"{err_hist}\nYou should now use ```REPLACE to create initial code to solve the challenge. Now please enter the ```REPLACE command below:\n ", temp=1.0,
+                is_valid=self.valid_command, expected=self.command_format(), where="MLESolver/initial", commands=self.command_words())
             model_resp = self.clean_text(model_resp)
             cmd_str, code_lines, prev_code_ret, should_execute_code, score = self.process_command(model_resp)
             if not self.supress_print: print(f"@@@ INIT ATTEMPT: Command Exec // Attempt {num_attempts}: ", str(cmd_str).replace("\n", " | "))
@@ -280,15 +333,16 @@ class MLESolver:
         self.prev_code_ret = None
         self.should_execute_code = False
         while True:
-            if len(self.commands) == 2: cmd_app_str = "You must output either the ```EDIT or ```REPLACE command immediately. "
-            else: cmd_app_str = ""
-            model_resp = query_model(
+            # pick the code the command will be applied to before querying, so the model sees it
+            base_code, _, base_return = random.choice(self.best_codes)
+            self.code_lines = copy(base_code)
+            model_resp = query_model_checked(
                 openai_api_key=self.openai_api_key,
                 model_str=self.model,
                 system_prompt=self.system_prompt(),
-                prompt=f"The following is your history:{self.history_str()}\n\n{cmd_app_str}Now please enter a command: ", temp=1.0)
+                prompt=self.solve_prompt(base_code, base_return), temp=1.0,
+                is_valid=self.valid_command, expected=self.command_format(), where="MLESolver/solve", commands=self.command_words())
             model_resp = self.clean_text(model_resp)
-            self.code_lines = copy(random.choice(self.best_codes)[0])
             cmd_str, code_lines, prev_code_ret, should_execute_code, score = self.process_command(model_resp)
             self.st_history.append([model_resp, prev_code_ret, code_lines, cmd_str])
             if len(self.st_history) > self.st_hist_len: self.st_history.pop(0)
@@ -315,6 +369,21 @@ class MLESolver:
             # sort by score, to make sure lowest are removed in future
             self.best_codes.sort(key=lambda x: x[1], reverse=True)
         return model_resp, cmd_str
+
+    def solve_prompt(self, base_code, base_return):
+        """
+        User prompt for a solve() step: history, then the code the command will be applied to (with line numbers) and its output
+        @param base_code: (list) code lines the EDIT/REPLACE command will be applied to
+        @param base_return: (str) most recent execution output of that code
+        @return: (str) prompt
+        """
+        if len(self.commands) == 2: cmd_app_str = "You must output either the ```EDIT or ```REPLACE command immediately. "
+        else: cmd_app_str = ""
+        return (f"The following is your history:{self.history_str()}\n\n"
+                f"The following is the current code your command will be applied to (line numbers are for EDIT and are not part of the code):\n"
+                f"{'#'*20}\n{self.generate_code_lines(base_code)}{'#'*20}\n"
+                f"Its most recent output was:\n{base_return}\n\n"
+                f"{cmd_app_str}Now please enter a command: ")
 
     def reflect_code(self):
         """
@@ -355,12 +424,14 @@ class MLESolver:
                             code_err = f"Return from executing code: {cmd_return[2]}"
                             if cmd_return[0]:  # if success
                                 code_lines = copy(cmd_return[1])
-                                score, cmd_str, is_valid = get_score(self.plan, "\n".join(code_lines), cmd_return[2], openai_api_key=self.openai_api_key, REWARD_MODEL_LLM=self.llm_str)
+                                score, cmd_str, is_valid = get_score(self.plan, "\n".join(code_lines), cmd_return[2], openai_api_key=self.openai_api_key, REWARD_MODEL_LLM=self.reward_llm, think=self.reward_think)
                                 if is_valid:
                                     failed = False
                                     break
                                 code_err += f"\nReturn from executing code on real test set {cmd_str}"
-                        repaired_code = code_repair(model_resp, code_err, REPAIR_LLM=self.llm_str, ctype="edit", openai_api_key=self.openai_api_key)
+                        # the repair sees the numbered code the EDIT is applied to, not just the failed command
+                        repaired_code = code_repair(self.generate_code_lines(self.code_lines), code_err, REPAIR_LLM=self.llm_str, ctype="edit",
+                                                    openai_api_key=self.openai_api_key, failed_command=model_resp)
                         model_resp = repaired_code
                         if not self.supress_print: print(f"     * Attempting repair // try {_tries}*")
                     if failed:
@@ -382,7 +453,7 @@ class MLESolver:
                         code_err = f"Return from executing code: {args[1]}"
                         if success:
                             code_lines = copy(args[0])
-                            score, cmd_str, is_valid = get_score(self.plan, "\n".join(code_lines), args[1], openai_api_key=self.openai_api_key, REWARD_MODEL_LLM=self.llm_str)
+                            score, cmd_str, is_valid = get_score(self.plan, "\n".join(code_lines), args[1], openai_api_key=self.openai_api_key, REWARD_MODEL_LLM=self.reward_llm, think=self.reward_think)
                             if is_valid:
                                 failed = False
                                 break
@@ -474,8 +545,8 @@ class MLESolver:
                 reflect_prompt = f"This is your code: {code_str}\n\nYour code returned the following error {code_return}. Please provide a detailed reflection on why this error was returned, which lines in the code caused this error, and exactly (line by line) how you hope to fix this in the next update. This step is mostly meant to reflect in order to help your future self fix the error better. Do not provide entirely new code but provide suggestions on how to fix the bug using LINE EDITS."
             elif os.path.exists("submission.csv"):
                 self.prev_working_code = copy(self.code_lines)
-                grade_return = get_score(self.plan, "\n".join(self.prev_working_code), code_return, openai_api_key=self.openai_api_key)[0]
-                if not self.supress_print: print(f"@@@@ SUBMISSION: model score {grade_return}", REWARD_MODEL_LLM=self.llm_str)
+                grade_return = get_score(self.plan, "\n".join(self.prev_working_code), code_return, REWARD_MODEL_LLM=self.reward_llm, openai_api_key=self.openai_api_key, think=self.reward_think)[0]
+                if not self.supress_print: print(f"@@@@ SUBMISSION: model score {grade_return}")
                 f"Your code was properly submitted and you have just received a grade for your model.\nYour score was {grade_return}.\n\n"
                 reflect_prompt = f"This is your code: {code_str}\n\nYour code successfully returned a submission csv. Consider further improving your technique through advanced learning techniques, data augmentation, or hyperparamter tuning to increase the score. Please provide a detailed reflection on how to improve your performance, which lines in the code could be improved upon, and exactly (line by line) how you hope to improve this in the next update. This step is mostly meant to reflect in order to help your future self."
 

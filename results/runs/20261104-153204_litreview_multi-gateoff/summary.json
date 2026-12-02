@@ -1,0 +1,305 @@
+[
+ {
+  "run_dir": "results/runs/20261104-153204_litreview_multi-gateoff/r1",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 11,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 108.6,
+    "runs": 1,
+    "model_seconds": 96.49,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 137492,
+    "tokens_out": 1215,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 0.287134,
+     "all Haiku 5.5": 0.0143567,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": {
+   "inference_exceptions": 0,
+   "experiment_scores": [],
+   "paper_scores": [],
+   "review_scores": []
+  },
+  "wait_logged": true,
+  "sources": {
+   "from": "sources.jsonl",
+   "rows": [
+    {
+     "subtask": "literature review",
+     "source": "s2",
+     "retries": 1,
+     "backoff_seconds": 10.0,
+     "gave_up": 0,
+     "skipped": 0,
+     "errors": 0
+    }
+   ],
+   "total": {
+    "retries": 1,
+    "backoff_seconds": 10.0,
+    "gave_up": 0,
+    "skipped": 0,
+    "errors": 0
+   }
+  },
+  "lit_review": {
+   "summary_by_source": {
+    "s2": 4
+   },
+   "full_text_by_source": {
+    "arXiv": 2
+   },
+   "add_paper": 5,
+   "added": 5,
+   "rejected_by_reason": {},
+   "failed": 0,
+   "added_notes": {},
+   "added_by_source": {
+    "arXiv": 5
+   },
+   "papers": [
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    }
+   ]
+  }
+ },
+ {
+  "run_dir": "results/runs/20261104-153204_litreview_multi-gateoff/r2",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 12,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 118.9,
+    "runs": 1,
+    "model_seconds": 105.7,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 168271,
+    "tokens_out": 1207,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 0.348612,
+     "all Haiku 5.5": 0.0174306,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": null,
+  "wait_logged": true,
+  "sources": {
+   "from": "sources.jsonl",
+   "rows": [
+    {
+     "subtask": "literature review",
+     "source": "s2",
+     "retries": 1,
+     "backoff_seconds": 10.0,
+     "gave_up": 0,
+     "skipped": 0,
+     "errors": 0
+    }
+   ],
+   "total": {
+    "retries": 1,
+    "backoff_seconds": 10.0,
+    "gave_up": 0,
+    "skipped": 0,
+    "errors": 0
+   }
+  },
+  "lit_review": {
+   "summary_by_source": {
+    "s2": 5
+   },
+   "full_text_by_source": {
+    "arXiv": 2
+   },
+   "add_paper": 5,
+   "added": 5,
+   "rejected_by_reason": {},
+   "failed": 0,
+   "added_notes": {},
+   "added_by_source": {
+    "arXiv": 5
+   },
+   "papers": [
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    }
+   ]
+  }
+ },
+ {
+  "run_dir": "results/runs/20261104-153204_litreview_multi-gateoff/r3",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 12,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 144.4,
+    "runs": 1,
+    "model_seconds": 142.05,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 204281,
+    "tokens_out": 1134,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 0.419902,
+     "all Haiku 5.5": 0.020995100000000003,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": null,
+  "wait_logged": true,
+  "sources": null,
+  "lit_review": {
+   "summary_by_source": {
+    "s2": 4
+   },
+   "full_text_by_source": {
+    "arXiv": 3
+   },
+   "add_paper": 5,
+   "added": 5,
+   "rejected_by_reason": {},
+   "failed": 0,
+   "added_notes": {},
+   "added_by_source": {
+    "arXiv": 5
+   },
+   "papers": [
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": null
+    }
+   ]
+  }
+ }
+]

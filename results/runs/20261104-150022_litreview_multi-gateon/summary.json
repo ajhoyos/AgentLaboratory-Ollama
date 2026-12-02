@@ -1,0 +1,325 @@
+[
+ {
+  "run_dir": "results/runs/20261104-150022_litreview_multi-gateon/r1",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 50,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 939.9,
+    "runs": 1,
+    "model_seconds": 558.7700000000001,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 711638,
+    "tokens_out": 6537,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 1.488646,
+     "all Haiku 5.5": 0.0744323,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": {
+   "inference_exceptions": 0,
+   "experiment_scores": [],
+   "paper_scores": [],
+   "review_scores": []
+  },
+  "wait_logged": true,
+  "sources": {
+   "from": "sources.jsonl",
+   "rows": [
+    {
+     "subtask": "literature review",
+     "source": "s2",
+     "retries": 17,
+     "backoff_seconds": 350.0,
+     "gave_up": 0,
+     "skipped": 0,
+     "errors": 0
+    }
+   ],
+   "total": {
+    "retries": 17,
+    "backoff_seconds": 350.0,
+    "gave_up": 0,
+    "skipped": 0,
+    "errors": 0
+   }
+  },
+  "lit_review": {
+   "summary_by_source": {
+    "s2": 18
+   },
+   "full_text_by_source": {
+    "arXiv": 2
+   },
+   "add_paper": 20,
+   "added": 5,
+   "rejected_by_reason": {
+    "duplicate": 10,
+    "unrelated": 5
+   },
+   "failed": 0,
+   "added_notes": {},
+   "added_by_source": {
+    "arXiv": 5
+   },
+   "papers": [
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper directly addresses improving reasoning efficiency on benchmarks like MATH500 by using a powered length penalty to balance conciseness and accuracy, which aligns with maximizing performance on the first 20 questions."
+    },
+    {
+     "id": "2512.05105",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper presents Semantic Soft Bootstrapping, a novel self-distillation technique that improves chain-of-thought reasoning in LLMs without reinforcement learning. The method was tested on MATH500 and AIME2024 benchmarks, showing significant accuracy improvements (10.6% on MATH500). This approach "
+    },
+    {
+     "id": "2603.00578",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper introduces Draft-Thinking, a framework that learns efficient reasoning by creating model-adapted draft chain-of-thought prompts. The method specifically targets reducing token usage in long reasoning chains while maintaining accuracy, which directly relates to optimizing performance on th"
+    },
+    {
+     "id": "2510.19669",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper introduces DiffAdapt, a difficulty-adaptive reasoning framework that dynamically adjusts prompt length and inference strategies based on problem difficulty detected through entropy analysis of token probabilities. This directly addresses the need for adaptive prompt engineering on MATH500"
+    },
+    {
+     "id": "2603.22016",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper introduces ROM (Real-time Overthinking Mitigation), a technique that detects and intervenes in redundant reasoning processes during LLM inference, directly addressing the need to optimize reasoning length for early MATH500 questions where overthinking wastes computational resources withou"
+    }
+   ]
+  }
+ },
+ {
+  "run_dir": "results/runs/20261104-150022_litreview_multi-gateon/r2",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 24,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 195.4,
+    "runs": 1,
+    "model_seconds": 162.17999999999995,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 273177,
+    "tokens_out": 3044,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 0.576794,
+     "all Haiku 5.5": 0.0288397,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": null,
+  "wait_logged": true,
+  "sources": {
+   "from": "sources.jsonl",
+   "rows": [
+    {
+     "subtask": "literature review",
+     "source": "s2",
+     "retries": 2,
+     "backoff_seconds": 20.0,
+     "gave_up": 0,
+     "skipped": 0,
+     "errors": 0
+    }
+   ],
+   "total": {
+    "retries": 2,
+    "backoff_seconds": 20.0,
+    "gave_up": 0,
+    "skipped": 0,
+    "errors": 0
+   }
+  },
+  "lit_review": {
+   "summary_by_source": {
+    "s2": 7
+   },
+   "full_text_by_source": {
+    "arXiv": 2
+   },
+   "add_paper": 9,
+   "added": 5,
+   "rejected_by_reason": {
+    "duplicate": 3,
+    "unrelated": 1
+   },
+   "failed": 0,
+   "added_notes": {},
+   "added_by_source": {
+    "arXiv": 5
+   },
+   "papers": [
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper directly addresses improving reasoning efficiency on benchmarks like MATH500 by using a powered length penalty to balance conciseness and accuracy, which aligns with maximizing performance on the first 20 questions of MATH500."
+    },
+    {
+     "id": "2512.14332",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper introduces Step-Tagging Early-Stopping (ST-ES), a novel framework that monitors reasoning steps in real-time and uses step-type counts for early stopping, achieving 20-50% token reduction on MATH500 while maintaining accuracy. This directly relates to maximizing performance on the first 2"
+    },
+    {
+     "id": "2507.06573",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper introduces LPPO (Learning-Progress and Prefix-guided Optimization), a framework that focuses on leveraging small sets of high-quality demonstrations for progressive optimization in LLM reasoning, which is novel and directly relevant to maximizing performance on the first 20 MATH500 questi"
+    },
+    {
+     "id": "2507.03704",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper presents a novel approach for controlling thinking speed in reasoning models, enabling fast processing of easy steps and deeper analysis for complex reasoning - directly relevant to optimizing performance on the first 20 MATH500 questions by dynamically adjusting computational resources b"
+    },
+    {
+     "id": "2508.08940",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper proposes a novel curriculum learning strategy for length-controlled reasoning using Group Relative Policy Optimization (GRPO), which starts with generous token budgets and gradually tightens them over training to encourage models to first discover effective solution strategies and then di"
+    }
+   ]
+  }
+ },
+ {
+  "run_dir": "results/runs/20261104-150022_litreview_multi-gateon/r3",
+  "subtasks": [
+   {
+    "subtask": "literature review",
+    "calls": 51,
+    "failed_attempts": 0,
+    "format_repairs": 0,
+    "malformed": 0,
+    "wall_seconds": 760.5,
+    "runs": 1,
+    "model_seconds": 655.1700000000001,
+    "human_wait_seconds": 0.0,
+    "human_wait_estimated": false,
+    "ctx_overflow": 0,
+    "tokens_in": 824534,
+    "tokens_out": 7088,
+    "scoring_tokens_in": 0,
+    "scoring_tokens_out": 0,
+    "query_local_calls": 0,
+    "query_local_seconds": 0.0,
+    "query_local_tokens_in": 0,
+    "query_local_tokens_out": 0,
+    "models": [
+     "qwen3-coder:latest"
+    ],
+    "think": "default",
+    "cost_usd": {
+     "all Sonnet 5.5": 1.719948,
+     "all Haiku 5.5": 0.08599740000000002,
+     "hybrid (2.7)": 0.0
+    }
+   }
+  ],
+  "log": null,
+  "wait_logged": true,
+  "sources": {
+   "from": "sources.jsonl",
+   "rows": [
+    {
+     "subtask": "literature review",
+     "source": "s2",
+     "retries": 6,
+     "backoff_seconds": 70.0,
+     "gave_up": 0,
+     "skipped": 0,
+     "errors": 0
+    }
+   ],
+   "total": {
+    "retries": 6,
+    "backoff_seconds": 70.0,
+    "gave_up": 0,
+    "skipped": 0,
+    "errors": 0
+   }
+  },
+  "lit_review": {
+   "summary_by_source": {
+    "arxiv": 3,
+    "s2": 12
+   },
+   "full_text_by_source": {
+    "arXiv": 6
+   },
+   "add_paper": 19,
+   "added": 3,
+   "rejected_by_reason": {
+    "duplicate": 8,
+    "unrelated": 8
+   },
+   "failed": 0,
+   "added_notes": {
+    "gate exhausted (8 rejections)": 1
+   },
+   "added_by_source": {
+    "arXiv": 3
+   },
+   "papers": [
+    {
+     "id": "2506.10446",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper directly addresses the challenge of optimizing reasoning efficiency for mathematical benchmarks like MATH500, proposing a powered length penalty method that adapts reasoning depth based on problem difficulty. It provides experimental validation on MATH500 and other datasets, making it hig"
+    },
+    {
+     "id": "2507.06573",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper presents LPPO (Learning-Progress and Prefix-guided Optimization), a novel sample-centric framework for RLVR that combines dynamic learning-progress weighting with prefix-guided sampling to maximize the utility of high-quality training samples. While not directly targeting MATH500's first "
+    },
+    {
+     "id": "2505.24258",
+     "title": null,
+     "source": "arXiv",
+     "relevance": "This paper introduces FABLE, a benchmark for evaluating data-flow reasoning in large language models using procedural text. While not directly about MATH500 or mathematical reasoning, the work demonstrates how to systematically evaluate and improve reasoning capabilities through structured benchmark"
+    }
+   ]
+  }
+ }
+]

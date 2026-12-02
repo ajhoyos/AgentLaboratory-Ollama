@@ -1,0 +1,82 @@
+{
+ "run_dir": "results/runs/20261105-180946_wr_qwen_r2/paper0_lab1",
+ "subtasks": [
+  {
+   "subtask": "report writing",
+   "calls": 24,
+   "failed_attempts": 0,
+   "format_repairs": 3,
+   "malformed": 5,
+   "wall_seconds": 694.0,
+   "runs": 1,
+   "model_seconds": 682.79,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 355390,
+   "tokens_out": 24177,
+   "scoring_tokens_in": 36185,
+   "scoring_tokens_out": 4485,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "qwen3.8:27b"
+   ],
+   "think": "off",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.95255,
+    "all Haiku 5.5": 0.0476275,
+    "hybrid (2.7)": 0.841191
+   }
+  },
+  {
+   "subtask": "report refinement",
+   "calls": 3,
+   "failed_attempts": 0,
+   "format_repairs": 0,
+   "malformed": 0,
+   "wall_seconds": 290.8,
+   "runs": 1,
+   "model_seconds": 290.8,
+   "human_wait_seconds": 0.0,
+   "human_wait_estimated": false,
+   "ctx_overflow": 0,
+   "output_cap": 0,
+   "tokens_in": 35618,
+   "tokens_out": 11821,
+   "scoring_tokens_in": 35618,
+   "scoring_tokens_out": 11821,
+   "query_local_calls": 0,
+   "query_local_seconds": 0.0,
+   "query_local_tokens_in": 0,
+   "query_local_tokens_out": 0,
+   "models": [
+    "qwen3.8:27b"
+   ],
+   "think": "on",
+   "cost_usd": {
+    "all Sonnet 5.5": 0.189446,
+    "all Haiku 5.5": 0.0094723,
+    "hybrid (2.7)": 0.0094723
+   }
+  }
+ ],
+ "log": {
+  "inference_exceptions": 0,
+  "experiment_scores": [],
+  "paper_scores": [
+   3.295454545454544
+  ],
+  "review_scores": [
+   3.7727272727272725,
+   2.9772727272727275,
+   4.227272727272727
+  ]
+ },
+ "wait_logged": true,
+ "sources": null,
+ "lit_review": null
+}

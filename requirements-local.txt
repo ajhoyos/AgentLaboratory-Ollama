@@ -1,0 +1,63 @@
+# Dependencies for running Agent Laboratory fully local (Ollama backends).
+#
+# torch is NOT listed: install the build matching your GPU first (e.g. the ROCm wheel),
+# then pin it so nothing here replaces it:
+#   pip freeze | grep -iE "^(torch|torchvision|torchaudio|pytorch-triton|triton-rocm)" > constraints-rocm.txt
+#   pip install -r requirements-local.txt -c constraints-rocm.txt
+#
+# tensorflow/keras are not needed (common_imports.py imports tensorflow only if present).
+# Versions are unpinned except where the pipeline breaks on newer releases (checked with scripts/smoke_tools.py);
+# The upstream frozen requirements.txt was removed in this fork.
+
+# LLM access + token counting
+openai>=1.55
+tiktoken
+# Optional Anthropic backend (hybrid mode, plan 2.8; not implemented yet)
+# anthropic
+
+# Config / IO
+pyyaml
+requests
+aiohttp
+pydantic
+psutil
+tqdm
+
+# Scientific stack (also imported by common_imports.py for generated experiment code)
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+statsmodels
+matplotlib
+seaborn
+plotly
+h5py
+imageio
+pillow
+
+# ML / NLP
+transformers
+accelerate
+diffusers
+huggingface-hub
+# verified with scripts/smoke_tools.py (HF search, MATH-500); tools.py handles the 4.x+ API (no trust_remote_code,
+# namespaced repo ids)
+datasets==5.1.0
+sentence-transformers
+nltk
+spacy
+sacremoses
+
+# Literature search + PDFs
+# 3.x/4.x removed Result.download_pdf, which tools.py uses for full-text retrieval
+arxiv==2.1.3
+semanticscholar
+pypdf
+PyPDF2
+
+# AgentRxiv server (only loaded when agentRxiv / parallel-labs is enabled)
+flask
+flask-sqlalchemy
+werkzeug

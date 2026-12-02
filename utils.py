@@ -1,127 +1,8 @@
 import os, re
 import shutil
 import time
-import tiktoken, openai
+import tiktoken
 import subprocess, string
-from openai import OpenAI
-import google.generativeai as genai
-from huggingface_hub import InferenceClient
-
-
-def query_deepseekv3(prompt, system, api_key, attempt=0, temperature=0.0):
-    try:
-        client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
-        response = client.chat.completions.create(
-            model="deepseek-chat",
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
-            stream=False, temperature=temperature,
-        )
-        return response.choices[0].message.content
-    except Exception as e:
-        print(f"Query qwen error: {e}")
-        if attempt >= 10: return f"Your attempt to query deepseekv3 failed: {e}"
-        return query_deepseekv3(prompt, system, attempt+1)
-
-
-def query_qwen(prompt, system, api_key, attempt=0, temperature=0.0):
-    try:
-        client = InferenceClient(api_key=api_key)
-        if system is not None:
-            messages = [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt}]
-        else:
-            messages = [
-                {"role": "user", "content": prompt}]
-
-        completion = client.chat.completions.create(
-            model="Qwen/QwQ-32B",
-            messages=messages,
-            max_tokens=500,
-            temperature=temperature
-        )
-        return completion.choices[0].message.content.strip()
-    except Exception as e:
-        print(f"Query qwen error: {e}")
-        if attempt >= 10: return f"Your attempt to inference gemini failed: {e}"
-        return query_qwen(prompt, system, attempt+1)
-
-
-def query_gpt4omini(prompt, system, api_key, attempt=0, temperature=0.0):
-    try:
-        openai_api_key = api_key
-        openai.api_key = openai_api_key
-        os.environ["OPENAI_API_KEY"] = openai_api_key
-        if system is not None:
-            messages = [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt}]
-        else:
-            messages = [
-                {"role": "user", "content": prompt}]
-        client = OpenAI()
-        response = client.chat.completions.create(
-            model="gpt-4o-mini", messages=messages, temperature=temperature).choices[0].message.content.strip()
-        return response
-    except Exception as e:
-        print(f"Query 4o-mini error: {e}")
-        if attempt >= 10: return f"Your attempt to inference gemini failed: {e}"
-        return query_gpt4omini(prompt, system, attempt+1)
-
-
-
-def query_gpt4o(prompt, system, api_key, attempt=0, temperature=0.0):
-    try:
-        openai_api_key = api_key
-        openai.api_key = openai_api_key
-        os.environ["OPENAI_API_KEY"] = openai_api_key
-        if system is not None:
-            messages = [
-                {"role": "user", "content":system + prompt}]
-        else:
-            messages = [
-                {"role": "user", "content": prompt}]
-        client = OpenAI()
-        response = client.chat.completions.create(
-            model="gpt-4o", messages=messages, temperature=temperature).choices[0].message.content.strip()
-        return response
-    except Exception as e:
-        print(f"Query gpr-4o error: {e}")
-        if attempt >= 10: return f"Your attempt to inference gemini failed: {e}"
-        return query_gpt4o(prompt, system, attempt+1)
-
-
-
-def query_gemini(prompt, system, api_key, attempt=0, temperature=0.0):
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(model_name="gemini-1.5-pro", system_instruction=system)
-        response = model.generate_content(prompt, generation_config=genai.types.GenerationConfig(temperature=temperature)).text.strip()
-        time.sleep(1)
-        return response
-    except Exception as e:
-        print(f"Gemini error: {e}")
-        if attempt >= 10: return f"Your attempt to inference gemini failed: {e}"
-        time.sleep(1)
-        return query_gemini(prompt, system, attempt+1)
-
-
-
-def query_gemini2p0(prompt, system, api_key, attempt=0, temperature=0.0,):
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(model_name="gemini-2.0-flash", system_instruction=system)
-        response = model.generate_content(prompt, generation_config=genai.types.GenerationConfig(temperature=temperature)).text.strip()
-        time.sleep(1)
-        return response
-    except Exception as e:
-        print(f"Gemini error: {e}")
-        if attempt >= 10: return f"Your attempt to inference gemini failed: {e}"
-        time.sleep(1)
-        return query_gemini2p0(prompt, system, attempt+1)
 
 
 def compile_latex(latex_code, output_path, compile=True, timeout=30):
@@ -237,6 +118,43 @@ def extract_prompt(text, word):
     code_blocks = re.findall(code_block_pattern, text, re.DOTALL)
     extracted_code = "\n".join(code_blocks).strip()
     return extracted_code
+
+
+def has_command(text, cmds):
+    """True if text contains a non-empty, closed ```CMD ... ``` block for any of cmds."""
+    return any(len(extract_prompt(text, _cmd)) > 0 for _cmd in cmds)
+
+
+def command_format(cmds):
+    return ("exactly one command block of the form ```COMMAND\n<content>\n``` where COMMAND is one of: "
+            + ", ".join(cmds) + ". Include the opening and closing ```.")
+
+
+def valid_replace(text):
+    return len(extract_prompt(text, "REPLACE")) > 0
+
+
+def valid_edit(text):
+    """Mirrors Edit.parse_command: first line 'N M' (two ints), followed by at least one new line."""
+    lines = extract_prompt(text, "EDIT").split("\n")
+    parts = lines[0].split(" ")
+    return len(lines) > 1 and len(parts) == 2 and all(_p.isdigit() for _p in parts)
+
+
+def query_local(prompt, system=None, temperature=0.0, model=None):
+    """
+    Query a local Ollama model, for use inside generated experiment code.
+    @param model: (str) Ollama tag; defaults to $AGENTLAB_LOCAL_MODEL (set from the running-experiments model), else qwen3:8b
+    Thinking follows $AGENTLAB_LOCAL_THINK (on/off; set from the running-experiments phase), else the model default.
+    """
+    from inference import query_model
+    model = model or os.getenv("AGENTLAB_LOCAL_MODEL", "qwen3:8b")
+    try:
+        return query_model(f"ollama:{model}", prompt, system or "", temp=temperature, print_cost=False,
+                           think=os.getenv("AGENTLAB_LOCAL_THINK"), log_info={"where": "query_local"}).strip()
+    except Exception as e:
+        print(f"Query local model error: {e}")
+        return f"Your attempt to query the local model failed: {e}"
 
 from typing import Dict, List
 

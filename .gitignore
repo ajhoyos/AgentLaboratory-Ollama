@@ -11,6 +11,14 @@ junk/data/*
 research_dir/*
 .DS_Store
 state_saves/*
-__pycache__/*
+__pycache__/
 Figure*.png
 testrun.py
+malformed_responses*.jsonl
+# run folders: only each run's summary is tracked; top-level script logs stay local
+results/runs/*.log
+results/runs/*/*
+!results/runs/*/summary.md
+!results/runs/*/summary.json
+# arXiv search / full-text cache (tools.py)
+results/cache/

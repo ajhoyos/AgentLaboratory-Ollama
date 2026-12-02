@@ -235,8 +235,10 @@ Please make sure the abstract reads smoothly and is well-motivated. This should 
 }
 
 class PaperSolver:
-    def __init__(self, llm_str, notes=None, max_steps=10, insights=None, plan=None, exp_code=None, exp_results=None, lit_review=None, ref_papers=None, topic=None, openai_api_key=None, compile_pdf=True, save_loc=None):
+    def __init__(self, llm_str, notes=None, max_steps=10, insights=None, plan=None, exp_code=None, exp_results=None, lit_review=None, ref_papers=None, topic=None, openai_api_key=None, compile_pdf=True, save_loc=None, reward_llm=None, reward_think=None, paper_sources="multi"):
         self.supress_print = True
+        # citation search backend for the sections: "multi" (Semantic Scholar, arXiv as fallback) or "arxiv"
+        self.paper_sources = paper_sources
         if notes is None: self.notes = []
         else: self.notes = notes
         if plan is None: self.plan = ""
@@ -256,6 +258,9 @@ class PaperSolver:
         self.save_loc = save_loc
         self.compile_pdf = compile_pdf
         self.llm_str = llm_str
+        # paper scoring defaults to the solver's own model (and the subtask's thinking), so the loop never swaps models
+        self.reward_llm = reward_llm or llm_str
+        self.reward_think = reward_think
         self.notes = notes
         self.max_papers = 1
         self.st_hist_len = 10
@@ -273,12 +278,13 @@ class PaperSolver:
         self.prev_paper_ret = None
         while True:
             self.paper_lines = copy(random.choice(self.best_report)[0])
-            model_resp = query_model(
+            model_resp = query_model_checked(
                 model_str=self.model,
                 system_prompt=self.system_prompt(),
                 prompt=f"\nNow please enter a command: ",
                 temp=1.0,
-                openai_api_key=self.openai_api_key)
+                openai_api_key=self.openai_api_key,
+                is_valid=self.valid_command, expected=self.command_format(), where="PaperSolver/solve", commands=self.command_words())
             model_resp = self.clean_text(model_resp)
             cmd_str, paper_lines, prev_paper_ret, score = self.process_command(model_resp)
             if score is not None:
@@ -327,48 +333,86 @@ class PaperSolver:
         text = text.replace("```\n", "```")
         return text
 
+    def valid_command(self, model_resp):
+        """True if the response holds a well-formed command from the currently available set."""
+        model_resp = self.clean_text(model_resp)
+        for cmd in self.commands:
+            if cmd.cmd_type == "PAPER-edit" and valid_edit(model_resp): return True
+            if cmd.cmd_type == "PAPER-replace" and valid_replace(model_resp): return True
+        return False
+
+    def command_words(self):
+        words = {"PAPER-edit": "EDIT", "PAPER-replace": "REPLACE"}
+        return [words[cmd.cmd_type] for cmd in self.commands if cmd.cmd_type in words]
+
+    def command_format(self):
+        return " or ".join(
+            "```EDIT N M\n<new latex lines>\n```" if cmd.cmd_type == "PAPER-edit" else "```REPLACE\n<latex>\n```" for cmd in self.commands)
+
+    def search_engine(self):
+        """Citation search for the sections, the same backend as the literature review."""
+        if getattr(self, "paper_sources", "multi") == "arxiv": return ArxivSearch()
+        from paper_sources import PaperSearch
+        return PaperSearch()
+
+    def find_section_papers(self, arx, section, max_queries=6):
+        """
+        Papers to cite in a section (Semantic Scholar first, arXiv as fallback, or arXiv only); fails soft. When every
+        source is rate-limited or nothing is found, report writing goes on with the literature-review papers, and after
+        a rate limit no section searches again.
+        """
+        for attempt in range(max_queries):
+            if getattr(self, "search_unavailable", False): break
+            att_str = "This is not your first attempt please try to come up with a simpler search query." if attempt else str()
+            search_query = query_model(model_str=f"{self.llm_str}", prompt=f"Given the following research topic {self.topic} and research plan: \n\n{self.plan}\n\nPlease come up with a search query to find relevant papers. Respond only with the search query and nothing else. This should be a a string that will be used to find papers with semantically similar content. {att_str}", system_prompt=f"You are a research paper finder. You must find papers for the section {section}. Query must be text nothing else.", openai_api_key=self.openai_api_key)
+            search_query = search_query.replace('"', '').strip()
+            try: papers = arx.find_papers_by_str(query=search_query, N=10)
+            except SourceRateLimited as e:
+                print(f"Report writing: paper search for {section} gave up ({e}); no more paper searches in this report.", flush=True)
+                self.search_unavailable = True
+                break
+            if papers: return papers
+            print(f"Report writing: no papers for {section} (query {search_query[:80]!r}, attempt {attempt + 1}/{max_queries})", flush=True)
+        lit_papers = [_p for _p in self.lit_review if isinstance(_p, dict)] if isinstance(self.lit_review, list) else []
+        if not lit_papers:
+            print(f"Report writing: no papers to cite for {section}", flush=True)
+            return None
+        print(f"Report writing: {section} cites the {len(lit_papers)} literature-review papers", flush=True)
+        return "\n".join(f"Paper ID: {_p['arxiv_id']}\nSummary: {_p['summary']}\n" for _p in lit_papers)
+
     def gen_initial_report(self):
-        num_attempts = 0
-        arx = ArxivSearch()
+        arx = self.search_engine()
         section_scaffold = str()
         #  1. Abstract 2. Introduction, 3. Background, 4. Methods, 5. Experimental Setup 6. Results, and 7. Discussion
         for _section in ["scaffold", "abstract", "introduction", "related work", "background", "methods", "experimental setup", "results", "discussion"]:
             section_complete = False
             if _section in ["introduction", "related work", "background", "methods", "discussion"]:
-                attempts = 0
-                papers = str()
-                first_attempt = True
-                while len(papers) == 0:
-                    att_str = str()
-                    if attempts > 5:
-                        break
-                    if not first_attempt:
-                        att_str = "This is not your first attempt please try to come up with a simpler search query."
-                    search_query = query_model(model_str=f"{self.llm_str}", prompt=f"Given the following research topic {self.topic} and research plan: \n\n{self.plan}\n\nPlease come up with a search query to find relevant papers on arXiv. Respond only with the search query and nothing else. This should be a a string that will be used to find papers with semantically similar content. {att_str}", system_prompt=f"You are a research paper finder. You must find papers for the section {_section}. Query must be text nothing else.", openai_api_key=self.openai_api_key)
-                    search_query.replace('"', '')
-                    papers = arx.find_papers_by_str(query=search_query, N=10)
-                    first_attempt = False
-                    attempts += 1
-                if len(papers) != 0:
-                    self.section_related_work[_section] = papers
+                papers = self.find_section_papers(arx, _section)
+                if papers: self.section_related_work[_section] = papers
+            # attempts and the failed-attempt feedback are per section; the paper itself is already in the system prompt
+            num_attempts, prev_attempt, prev_error = 0, None, None
             while not section_complete:
                 section_scaffold_temp = copy(section_scaffold)
-                if num_attempts == 0: err = str()
-                else: err = f"The following was the previous command generated: {model_resp}. This was the error return {cmd_str}. You should make sure not to repeat this error and to solve the presented problem."
+                if prev_error is None: err = str()
+                else: err = f"Your previous attempt at this section was:\n{prev_attempt}\nIt failed with this error: {prev_error}\nYou should make sure not to repeat this error and to solve the presented problem."
                 if _section == "scaffold":
                     prompt = f"{err}\nNow please enter the ```REPLACE command to create the scaffold:\n "
                 else:
                     rp = str()
                     if _section in self.section_related_work:
-                        rp = f"Here are related papers you can cite: {self.section_related_work[_section]}. You can cite them just by putting the arxiv ID in parentheses, e.g. (arXiv 2308.11483v1)\n"
+                        rp = f"Here are related papers you can cite: {self.section_related_work[_section]}. You can cite them just by putting the arxiv ID or DOI in parentheses, e.g. (arXiv 2308.11483v1) or (doi:10.18653/v1/N19-1423)\n"
                     prompt = f"{err}\n{rp}\nNow please enter the ```REPLACE command to create the designated section, make sure to only write the text for that section and nothing else. Do not include packages or section titles, just the section content:\n "
-                model_resp = query_model(
+                model_resp = query_model_checked(
                     model_str=self.model,
                     system_prompt=self.system_prompt(section=_section),
                     prompt=f"{prompt}",
                     temp=0.8,
-                    openai_api_key=self.openai_api_key)
+                    openai_api_key=self.openai_api_key,
+                    is_valid=lambda _r: valid_replace(self.clean_text(_r)), expected="```REPLACE\n<latex>\n```",
+                    where=f"PaperSolver/initial/{_section}", commands=["REPLACE"])
                 model_resp = self.clean_text(model_resp)
+                # what the model wrote for this section, resent if the attempt fails
+                attempt_text = model_resp
                 if _section == "scaffold":
                     # minimal scaffold (some other sections can be combined)
                     for _sect in ["[ABSTRACT HERE]", "[INTRODUCTION HERE]", "[METHODS HERE]", "[RESULTS HERE]", "[DISCUSSION HERE]"]:
@@ -378,11 +422,14 @@ class PaperSolver:
                             continue
                 elif _section != "scaffold":
                     new_text = extract_prompt(model_resp, "REPLACE")
+                    attempt_text = new_text
                     section_scaffold_temp = section_scaffold_temp.replace(f"[{_section.upper()} HERE]", new_text)
                     model_resp = '```REPLACE\n' + copy(section_scaffold_temp) + '\n```'
                     if "documentclass{article}" in new_text or "usepackage{" in new_text:
                             cmd_str = "Error: You must not include packages or documentclass in the text! Your latex must only include the section text, equations, and tables."
                             if not self.supress_print: print("@@@ INIT ATTEMPT:", cmd_str)
+                            prev_attempt, prev_error = attempt_text, cmd_str
+                            num_attempts += 1
                             continue
                 cmd_str, latex_lines, prev_latex_ret, score = self.process_command(model_resp, scoring=False)
                 if not self.supress_print: print(f"@@@ INIT ATTEMPT: Command Exec // Attempt {num_attempts}: ", str(cmd_str).replace("\n", " | "))
@@ -390,6 +437,7 @@ class PaperSolver:
                 if score is not None:
                     section_complete = True
                     section_scaffold = "\n".join(latex_lines)
+                else: prev_attempt, prev_error = attempt_text, cmd_str
                 num_attempts += 1
             self.paper_lines = section_scaffold.split("\n")
             if not self.supress_print: print("$"*10, f"SCAFFOLD [{_section}] CREATED", "$"*10)
@@ -430,7 +478,7 @@ class PaperSolver:
                         else:
                             paper_lines = copy(args[1]) #
                             if scoring:
-                                score, cmd_str, is_valid = get_score(self.plan, "\n".join(paper_lines), reward_model_llm=self.llm_str)
+                                score, cmd_str, is_valid = get_score(self.plan, "\n".join(paper_lines), reward_model_llm=self.reward_llm, think=self.reward_think)
                             else:
                                 score, cmd_str, is_valid = 0.0, "Paper scored successfully", True
                             if is_valid: failed = False
@@ -452,7 +500,7 @@ class PaperSolver:
                     if success:
                         paper_lines = copy(args[0]) #
                         if scoring:
-                            score, cmd_str, is_valid = get_score(self.plan, "\n".join(paper_lines), reward_model_llm=self.llm_str)
+                            score, cmd_str, is_valid = get_score(self.plan, "\n".join(paper_lines), reward_model_llm=self.reward_llm, think=self.reward_think)
                         else:
                             score, cmd_str, is_valid = 0.0, "Paper scored successfully", True
                         if is_valid: failed = False
